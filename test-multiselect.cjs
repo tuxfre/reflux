@@ -6,7 +6,7 @@ const vm = require('node:vm');
 async function run(responses) {
     const calls = [];
     const errors = [];
-    let reloaded = false;
+    let refreshed = false;
     const source = fs.readFileSync(`${__dirname}/reactflux-multiselect-categories.user.js`, 'utf8')
         .replace('    installControls();\n})();', '    globalThis.testHooks = { markCategories, selected };\n})();');
     const context = {
@@ -14,11 +14,12 @@ async function run(responses) {
             head: { appendChild() {} },
             body: {},
             createElement: () => ({}),
-            querySelectorAll: () => [],
+            querySelectorAll: (selector) => selector === 'button:has(svg.arco-icon-refresh)'
+                ? [{ disabled: false, closest: () => null, click() { refreshed = true; } }]
+                : [],
         },
         MutationObserver: class { observe() {} },
         localStorage: { getItem: () => JSON.stringify({ server: 'https://example.test/', token: 'secret' }) },
-        window: { location: { reload() { reloaded = true; } } },
         console: { error: (...args) => errors.push(args) },
         fetch: async (url, options) => {
             calls.push({ url, options });
@@ -30,7 +31,7 @@ async function run(responses) {
     selected.set('1', 'One');
     selected.set('2', 'Two');
     await markCategories([{ id: '1', name: 'One' }, { id: '2', name: 'Two' }]);
-    return { calls, errors, reloaded, selected };
+    return { calls, errors, refreshed, selected };
 }
 
 (async () => {
@@ -40,11 +41,11 @@ async function run(responses) {
     assert.equal(success.calls[0].options.headers['X-Auth-Token'], 'secret');
     assert.equal(success.calls.length, 2);
     assert.equal(success.selected.size, 0);
-    assert.equal(success.reloaded, true);
+    assert.equal(success.refreshed, true);
 
     const failure = await run([{ ok: true }, { ok: false, status: 500 }]);
     assert.equal(failure.selected.size, 2);
-    assert.equal(failure.reloaded, false);
+    assert.equal(failure.refreshed, false);
     assert.equal(failure.errors.length, 2);
     assert.match(failure.errors[0][0], /Two/);
     console.log('Multiselect API success and partial failure tests passed.');

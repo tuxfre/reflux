@@ -14,7 +14,7 @@ Tampermonkey can check for updates automatically when update checks are enabled.
 
 ## Notes
 
-The category script marks all unread articles in selected categories, including hidden feeds. It uses the Miniflux credentials already stored by ReactFlux and reloads the page after success. Failures are logged to the browser console; on failure the selection remains. Retrying can also mark newly arrived articles as read.
+The category script marks all unread articles in selected categories, including hidden feeds. It uses the Miniflux credentials already stored by ReactFlux and invokes ReactFlux's refresh action after success. If the refresh button cannot be found, press R to refresh the view. Failures are logged to the browser console; on failure the selection remains. Retrying can also mark newly arrived articles as read.
 
 The stale-article script processes at most 1,000 entries at a time. If the current view is not a recognized feed or category, it applies to all unread articles older than the chosen threshold. It requires API-token authentication and may return silently on errors.
 

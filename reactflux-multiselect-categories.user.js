@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ReactFlux - Mark Selected Categories as Read
 // @namespace    http://tampermonkey.net/
-// @version      1.0.2
+// @version      1.0.3
 // @homepageURL  https://github.com/tuxfre/reflux
 // @updateURL    https://raw.githubusercontent.com/tuxfre/reflux/main/reactflux-multiselect-categories.user.js
 // @downloadURL  https://raw.githubusercontent.com/tuxfre/reflux/main/reactflux-multiselect-categories.user.js
@@ -73,7 +73,7 @@
                 box.addEventListener(name, (event) => event.stopPropagation()));
             box.addEventListener('change', () => {
                 if (box.checked) {
-                    const name = title.firstElementChild?.textContent.trim() || `Category ${id}`;
+                    const name = title.firstElementChild?.innerText.trim() || `Category ${id}`;
                     selected.set(id, name);
                 } else {
                     selected.delete(id);
@@ -160,8 +160,11 @@
                 console.error(`${prefix} ${failures.length} categor${failures.length === 1 ? 'y' : 'ies'} failed; selection retained. Refresh manually to update counts.`);
             } else {
                 selected.clear();
-                // A full reload reliably refreshes both ReactFlux's article list and sidebar counts.
-                window.location.reload();
+                // Use the same ReactFlux action as its refresh hotkey, without reloading the page.
+                const refresh = Array.from(document.querySelectorAll('button:has(svg.arco-icon-refresh)'))
+                    .find((button) => !button.closest('.sidebar-container') && !button.disabled);
+                if (refresh) refresh.click();
+                else console.warn(`${prefix} ReactFlux refresh button not found; press R to refresh the view.`);
             }
         } catch (error) {
             console.error(`${prefix} Could not mark selected categories as read:`, error);
