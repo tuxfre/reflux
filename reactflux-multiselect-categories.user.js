@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ReactFlux - Mark Selected Categories as Read
 // @namespace    http://tampermonkey.net/
-// @version      1.0.1
+// @version      1.0.2
 // @homepageURL  https://github.com/tuxfre/reflux
 // @updateURL    https://raw.githubusercontent.com/tuxfre/reflux/main/reactflux-multiselect-categories.user.js
 // @downloadURL  https://raw.githubusercontent.com/tuxfre/reflux/main/reactflux-multiselect-categories.user.js
@@ -24,7 +24,7 @@
     const style = document.createElement('style');
     style.textContent = `
         .rf-select-header { position: relative; padding-left: 52px !important; }
-        .rf-select-header > .arco-collapse-item-icon-hover { left: 33px; }
+        .arco-collapse-item .rf-select-header > .arco-collapse-item-icon-hover { left: 33px !important; }
         .rf-select-checkbox {
             position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
             width: 14px; height: 14px; margin: 0; z-index: 2;
@@ -73,7 +73,7 @@
                 box.addEventListener(name, (event) => event.stopPropagation()));
             box.addEventListener('change', () => {
                 if (box.checked) {
-                    const name = title.querySelector('.arco-typography')?.textContent.trim() || `Category ${id}`;
+                    const name = title.firstElementChild?.textContent.trim() || `Category ${id}`;
                     selected.set(id, name);
                 } else {
                     selected.delete(id);
